@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 
 // ⚠️ 替换为真实的 RevenueCat iOS API Key
 // 在 https://app.revenuecat.com → 你的项目 → API Keys 获取
-const RC_API_KEY_IOS = 'test_HUSLKQMAbwqhLBunZWzlAnCGaqr';
+const RC_API_KEY_IOS = 'appl_EsMKIilGvacxsiNRkcfimgCgiOn';
 // 产品 ID — 与 App Store Connect 中创建的一致
 export const PRODUCT_ID = 'com.zhangtingshuai.financecalc.premium_lifetime';
 // Entitlement ID
