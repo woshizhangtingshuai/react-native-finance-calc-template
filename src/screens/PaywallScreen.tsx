@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, Pressable, ScrollView, Alert, ActivityIndicator
 import { usePremium } from '../store/PremiumContext';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useNavigation } from '@react-navigation/native';
-import { purchasePremium, restorePremium } from '../utils/iapHelper';
+import { purchaseProduct, restorePurchases } from '../utils/revenueCat';
 
 const FEATURES = [
   { icon: '📊', name: { zh: '贷款多方案对比', en: 'Loan Comparison' }, desc: { zh: '等额本息/等额本金/组合贷，三种方案柱状图同时对比', en: 'Compare 3 loan plans with charts' } },
@@ -34,7 +34,7 @@ export default function PaywallScreen() {
         return;
       }
       // Production: real IAP via RevenueCat
-      await purchasePremium();
+      await purchaseProduct();
       await unlock();
       Alert.alert(
         lang === 'zh' ? '购买成功！' : 'Purchase Successful!',
@@ -55,7 +55,7 @@ export default function PaywallScreen() {
   const handleRestore = async () => {
     setLoading(true);
     try {
-      const restored = await restorePremium();
+      const restored = await restorePurchases();
       if (restored) {
         await unlock();
         Alert.alert(

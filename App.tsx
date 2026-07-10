@@ -5,7 +5,7 @@ import { StatusBar } from 'expo-status-bar'
 import { LanguageProvider } from './src/i18n/LanguageContext'
 import { PremiumProvider } from './src/store/PremiumContext'
 import { CurrencyProvider } from './src/store/CurrencyContext'
-import { connectIAP } from './src/utils/iapHelper'
+import { configureRevenueCat } from './src/utils/revenueCat'
 import PaywallScreen from './src/screens/PaywallScreen'
 import HomeScreen from './src/screens/HomeScreen'
 import NPVScreen from './src/screens/NPVScreen'
@@ -30,7 +30,7 @@ const screenOptions = {
 }
 
 export default function App() {
-  useEffect(() => { connectIAP(); }, []);
+  useEffect(() => { configureRevenueCat(); }, []);
 
   return (
     <LanguageProvider>

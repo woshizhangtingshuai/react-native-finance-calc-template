@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { onPurchaseSuccess, restorePremium } from '../utils/iapHelper';
+import { checkPremiumStatus } from '../utils/revenueCat';
 
 const PREMIUM_KEY = '@premium_unlocked';
 
@@ -25,7 +25,7 @@ export function PremiumProvider({ children }: { children: React.ReactNode }) {
   const [showPaywall, setShowPaywall] = useState(false);
 
   useEffect(() => {
-    // Web = dev preview only: premium is session-only, check URL param
+    // Web = dev preview only
     if (typeof window !== 'undefined') {
       const isPremiumFromURL = window.location.search.includes('premium=1');
       setIsPremium(isPremiumFromURL);
@@ -33,46 +33,29 @@ export function PremiumProvider({ children }: { children: React.ReactNode }) {
       setLoading(false);
       return;
     }
-
-    // Native: check cache first, then verify with Apple purchase history
+    // Native: check cache first, verify with RevenueCat
     AsyncStorage.getItem(PREMIUM_KEY).then(async (cached) => {
-      if (cached === 'true') {
-        setIsPremium(true);
-        setLoading(false);
-      }
-      // In production, verify with real purchase history
+      if (cached === 'true') setIsPremium(true);
       if (!__DEV__) {
         try {
-          const purchased = await restorePremium();
-          if (purchased && cached !== 'true') {
-            await AsyncStorage.setItem(PREMIUM_KEY, 'true');
-          }
-          setIsPremium(purchased);
-        } catch {
-          // Network error → trust cache
-        }
+          const active = await checkPremiumStatus();
+          if (active && cached !== 'true') await AsyncStorage.setItem(PREMIUM_KEY, 'true');
+          setIsPremium(active);
+        } catch { /* network error → trust cache */ }
       }
       setLoading(false);
     });
   }, []);
 
   const unlock = useCallback(async () => {
-    if (typeof window === 'undefined') {
-      await AsyncStorage.setItem(PREMIUM_KEY, 'true');
-    }
+    if (typeof window === 'undefined') await AsyncStorage.setItem(PREMIUM_KEY, 'true');
     setIsPremium(true);
     setShowPaywall(false);
   }, []);
 
-  // Register unlock with the global IAP purchase listener
-  useEffect(() => {
-    onPurchaseSuccess(() => { unlock(); });
-  }, [unlock]);
-
   return (
     <PremiumContext.Provider value={{
-      isPremium, loading,
-      unlock, showPaywall,
+      isPremium, loading, unlock, showPaywall,
       openPaywall: () => setShowPaywall(true),
       closePaywall: () => setShowPaywall(false),
     }}>
