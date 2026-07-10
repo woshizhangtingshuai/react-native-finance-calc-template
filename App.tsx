@@ -1,20 +1,60 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useEffect } from 'react'
+import { NavigationContainer } from '@react-navigation/native'
+import { createNativeStackNavigator } from '@react-navigation/native-stack'
+import { StatusBar } from 'expo-status-bar'
+import { LanguageProvider } from './src/i18n/LanguageContext'
+import { PremiumProvider } from './src/store/PremiumContext'
+import { CurrencyProvider } from './src/store/CurrencyContext'
+import { connectIAP } from './src/utils/iapHelper'
+import PaywallScreen from './src/screens/PaywallScreen'
+import HomeScreen from './src/screens/HomeScreen'
+import NPVScreen from './src/screens/NPVScreen'
+import LoanScreen from './src/screens/LoanScreen'
+import OptionScreen from './src/screens/OptionScreen'
+import TVMScreen from './src/screens/TVMScreen'
+import BondScreen from './src/screens/BondScreen'
+import LoanCompareScreen from './src/screens/LoanCompareScreen'
+import InvestSimScreen from './src/screens/InvestSimScreen'
+import ExportPDFScreen from './src/screens/ExportPDFScreen'
+import CurrencyScreen from './src/screens/CurrencyScreen'
+import CreditCardScreen from './src/screens/CreditCardScreen'
 
-export default function App() {
-  return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
-  );
+const Stack = createNativeStackNavigator()
+
+const screenOptions = {
+  headerStyle: { backgroundColor: '#1a1a2e' },
+  headerTintColor: '#fff',
+  headerTitleStyle: { fontWeight: '700' as const },
+  contentStyle: { backgroundColor: '#f0f2f5' },
+  animation: 'slide_from_right' as const,
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+export default function App() {
+  useEffect(() => { connectIAP(); }, []);
+
+  return (
+    <LanguageProvider>
+      <PremiumProvider>
+        <CurrencyProvider>
+        <NavigationContainer linking={{ prefixes: ['http://localhost:8270'], config: { screens: { Home: '', Loan: 'loan', NPV: 'npv', Option: 'option', TVM: 'tvm', Bond: 'bond', LoanCompare: 'loancompare', InvestSim: 'investsim', ExportPDF: 'history', Currency: 'currency', CreditCard: 'creditcard', Paywall: 'paywall' } } }}>
+          <StatusBar style="light" />
+          <Stack.Navigator screenOptions={screenOptions}>
+            <Stack.Screen name="Home" component={HomeScreen} options={{ title: '金融计算器' }} />
+            <Stack.Screen name="NPV" component={NPVScreen} options={{ title: 'NPV / IRR' }} />
+            <Stack.Screen name="Loan" component={LoanScreen} options={{ title: '贷款计算' }} />
+            <Stack.Screen name="Option" component={OptionScreen} options={{ title: '期权定价' }} />
+            <Stack.Screen name="TVM" component={TVMScreen} options={{ title: '时间价值' }} />
+            <Stack.Screen name="Bond" component={BondScreen} options={{ title: '债券定价' }} />
+            <Stack.Screen name="LoanCompare" component={LoanCompareScreen} options={{ title: '贷款对比' }} />
+            <Stack.Screen name="InvestSim" component={InvestSimScreen} options={{ title: '投资模拟' }} />
+            <Stack.Screen name="ExportPDF" component={ExportPDFScreen} options={{ title: '导出记录' }} />
+            <Stack.Screen name="Currency" component={CurrencyScreen} options={{ title: '币种换算' }} />
+            <Stack.Screen name="CreditCard" component={CreditCardScreen} options={{ title: '信用卡分期' }} />
+            <Stack.Screen name="Paywall" component={PaywallScreen} options={{ title: '' }} />
+          </Stack.Navigator>
+        </NavigationContainer>
+        </CurrencyProvider>
+      </PremiumProvider>
+    </LanguageProvider>
+  )
+}

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>App Icon Generator - 金融计算器 Pro</title>
+<style>
+  body { margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; background: #1a1a2e; font-family: sans-serif; }
+  canvas { border-radius: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); margin: 20px; }
+  button { padding: 14px 40px; font-size: 18px; background: #007AFF; color: white; border: none; border-radius: 12px; cursor: pointer; margin: 10px; }
+  button:hover { background: #0056b3; }
+  p { color: #aaa; font-size: 14px; }
+</style>
+</head>
+<body>
+<canvas id="icon" width="1024" height="1024"></canvas>
+<br>
+<button onclick="downloadIcon()">下载图标 (1024x1024 PNG)</button>
+<p>下载后放到 assets/icon.png 覆盖原文件</p>
+
+<script>
+const canvas = document.getElementById('icon');
+const ctx = canvas.getContext('2d');
+const size = 1024;
+
+// Background - modern dark gradient
+const bgGrad = ctx.createLinearGradient(0, 0, size, size);
+bgGrad.addColorStop(0, '#0F2027');
+bgGrad.addColorStop(0.5, '#203A43');
+bgGrad.addColorStop(1, '#2C5364');
+ctx.fillStyle = bgGrad;
+ctx.beginPath(); ctx.roundRect(0, 0, size, size, 0); ctx.fill();
+
+// Subtle geometric pattern
+ctx.globalAlpha = 0.04;
+for (let i = 0; i < size; i += 60) {
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + size * 0.15, size); ctx.stroke();
+}
+ctx.globalAlpha = 1;
+
+// Central icon: Financial calculator / chart symbol
+const cx = size / 2;
+const cy = size * 0.44;
+
+// Calculator body
+const bodyW = 400;
+const bodyH = 520;
+const bodyX = cx - bodyW / 2;
+const bodyY = cy - bodyH / 2 + 30;
+
+// Calculator rounded rect
+const calcGrad = ctx.createLinearGradient(bodyX, bodyY, bodyX, bodyY + bodyH);
+calcGrad.addColorStop(0, '#FFFFFF');
+calcGrad.addColorStop(0.05, '#F5F5F5');
+calcGrad.addColorStop(1, '#D8D8D8');
+ctx.fillStyle = calcGrad;
+ctx.beginPath();
+ctx.roundRect(bodyX, bodyY, bodyW, bodyH, 28);
+ctx.fill();
+
+// Calculator top bar
+ctx.fillStyle = '#1C1C1E';
+ctx.beginPath();
+ctx.roundRect(bodyX + 16, bodyY + 16, bodyW - 32, 100, 16);
+ctx.fill();
+
+// Display text on calculator
+ctx.fillStyle = '#FFFFFF';
+ctx.font = 'bold 64px "SF Mono", "Consolas", monospace';
+ctx.textAlign = 'right';
+ctx.fillText('12,580.00', bodyX + bodyW - 50, bodyY + 80);
+
+// Calculator buttons - row 1
+const buttons = [
+  ['N', 'I', 'P', 'V'],
+  ['P', 'M', 'T', '⌫'],
+  ['C', 'A', 'G', 'R'],
+  ['B', 'S', 'M', '='],
+];
+const btnColors = ['#FF9500', '#FF9500', '#FF9500', '#FF9500',
+                    '#505050', '#505050', '#505050', '#FF9500',
+                    '#505050', '#505050', '#505050', '#FF9500',
+                    '#505050', '#505050', '#505050', '#E63946'];
+const btnStartY = bodyY + 136;
+const btnGapX = 20;
+const btnGapY = 20;
+const btnW = (bodyW - (btnGapX * 5)) / 4;
+const btnH = 80;
+
+let btnIdx = 0;
+for (let row = 0; row < 4; row++) {
+  for (let col = 0; col < 4; col++) {
+    const bx = bodyX + btnGapX + col * (btnW + btnGapX);
+    const by = btnStartY + row * (btnH + btnGapY);
+
+    ctx.fillStyle = btnColors[btnIdx];
+    ctx.beginPath();
+    ctx.roundRect(bx, by, btnW, btnH, 14);
+    ctx.fill();
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 36px "SF Pro Display", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(buttons[row][col], bx + btnW / 2, by + btnH / 2);
+
+    btnIdx++;
+  }
+}
+
+// Floating accent elements - financial chart lines
+ctx.strokeStyle = '#00C9A7';
+ctx.lineWidth = 6;
+ctx.lineCap = 'round';
+ctx.lineJoin = 'round';
+
+// Rising chart line on the right
+const chartX = bodyX + bodyW + 60;
+const chartW = 180;
+const chartY = bodyY + 260;
+const chartH = 160;
+
+// Glow effect
+ctx.shadowColor = '#00C9A7';
+ctx.shadowBlur = 20;
+
+ctx.beginPath();
+ctx.moveTo(chartX, chartY + chartH);
+ctx.lineTo(chartX + chartW * 0.3, chartY + chartH * 0.6);
+ctx.lineTo(chartX + chartW * 0.55, chartY + chartH * 0.55);
+ctx.lineTo(chartX + chartW * 0.7, chartY + chartH * 0.7);
+ctx.lineTo(chartX + chartW * 0.85, chartY + chartH * 0.3);
+ctx.lineTo(chartX + chartW, chartY);
+ctx.stroke();
+
+// Up arrow at end
+ctx.fillStyle = '#00C9A7';
+ctx.beginPath();
+ctx.moveTo(chartX + chartW, chartY);
+ctx.lineTo(chartX + chartW - 20, chartY + 30);
+ctx.lineTo(chartX + chartW + 20, chartY + 30);
+ctx.closePath();
+ctx.fill();
+
+ctx.shadowBlur = 0;
+
+// Bottom label
+ctx.fillStyle = '#FFFFFF';
+ctx.font = 'bold 56px "SF Pro Display", sans-serif';
+ctx.textAlign = 'center';
+ctx.fillText('Finance Calc', cx, bodyY + bodyH + 90);
+
+// Sub label
+ctx.fillStyle = '#00C9A7';
+ctx.font = 'bold 36px "SF Pro Display", sans-serif';
+ctx.fillText('Pro', cx + 140, bodyY + bodyH + 90);
+
+function downloadIcon() {
+  canvas.toBlob(blob => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'icon.png';
+    a.click();
+    URL.revokeObjectURL(url);
+  }, 'image/png');
+}
+</script>
+</body>
+</html>

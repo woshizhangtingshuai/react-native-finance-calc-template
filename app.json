@@ -1,13 +1,26 @@
 {
   "expo": {
-    "name": "FinanceCalc",
+    "name": "金融计算器",
     "slug": "FinanceCalc",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1a1a2e"
+    },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "com.zhangtingshuai.financecalc",
+      "buildNumber": "4",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSPhotoLibraryUsageDescription": "此应用不使用相册访问权限。",
+        "NSCameraUsageDescription": "此应用不使用相机权限。",
+        "NSMicrophoneUsageDescription": "此应用不使用麦克风权限。"
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -16,10 +29,21 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "package": "com.yourcompany.financecalc",
+      "versionCode": 1
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-status-bar",
+      "expo-sharing"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "f43ed623-2295-4eb8-9151-252cb2c6e8a9"
+      }
+    },
+    "owner": "zts200611"
   }
 }

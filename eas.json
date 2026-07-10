@@ -1,0 +1,24 @@
+{
+  "cli": {
+    "version": ">= 0.60.0"
+  },
+  "build": {
+    "production": {
+      "autoIncrement": true,
+      "ios": {
+        "image": "latest"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "ios": {
+        "appleTeamId": "PNY9RA3V66",
+        "ascAppId": "6783791738",
+        "ascApiKeyId": "J867ZM7U79",
+        "ascApiKeyIssuerId": "0ce760cf-3b74-4bf2-9354-0db7e617ebae",
+        "ascApiKeyPath": "C:\\Users\\张廷帅\\Desktop\\AuthKey_J867ZM7U79.p8"
+      }
+    }
+  }
+}
