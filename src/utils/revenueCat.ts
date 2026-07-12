@@ -11,8 +11,13 @@ export const ENTITLEMENT_ID = 'premium';
 
 export function configureRevenueCat(): void {
   if (Platform.OS === 'web') return;
-  Purchases.setLogLevel(__DEV__ ? LOG_LEVEL.DEBUG : LOG_LEVEL.WARN);
-  Purchases.configure({ apiKey: RC_API_KEY_IOS, appUserID: null, observerMode: false });
+  try {
+    Purchases.setLogLevel(__DEV__ ? LOG_LEVEL.DEBUG : LOG_LEVEL.WARN);
+    Purchases.configure({ apiKey: RC_API_KEY_IOS, appUserID: null, observerMode: false });
+  } catch (e) {
+    // RevenueCat init failure must not crash the app
+    console.warn('RevenueCat configure failed:', e);
+  }
 }
 
 async function getOffering() {

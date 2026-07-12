@@ -30,7 +30,11 @@ const screenOptions = {
 }
 
 export default function App() {
-  useEffect(() => { configureRevenueCat(); }, []);
+  useEffect(() => {
+    // Delay RevenueCat init to avoid blocking app launch
+    const t = setTimeout(() => { try { configureRevenueCat(); } catch {} }, 200);
+    return () => clearTimeout(t);
+  }, []);
 
   return (
     <LanguageProvider>
