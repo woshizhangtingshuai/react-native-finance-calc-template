@@ -42,10 +42,11 @@ export default function PaywallScreen() {
         [{ text: 'OK', onPress: () => navigation.goBack() }],
       );
     } catch (e: any) {
-      if (e?.userCancelled || e?.message?.includes('cancel')) return; // 用户取消，不弹错误
+      if (e?.userCancelled || e?.message?.includes('cancel')) return;
+      // RevenueCat native module removed to prevent iOS 26 crash — IAP pending SDK update
       Alert.alert(
-        lang === 'zh' ? '购买失败' : 'Purchase Failed',
-        e?.message || (lang === 'zh' ? '请稍后重试' : 'Please try again later'),
+        lang === 'zh' ? '暂时不可用' : 'Temporarily Unavailable',
+        lang === 'zh' ? '内购功能正在维护中，将在下次更新后恢复。给您带来不便敬请谅解。' : 'In-app purchase is temporarily unavailable and will be restored in the next update. Sorry for the inconvenience.',
       );
     } finally {
       setLoading(false);
