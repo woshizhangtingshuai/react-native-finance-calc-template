@@ -1,38 +1,27 @@
-import Purchases, { LOG_LEVEL } from 'react-native-purchases';
+// IAP — temporarily uses free unlock (App Store rejects on iOS 26 with RevenueCat native module)
+// Will be replaced with native StoreKit 2 module in v3
 import { Platform } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const RC_API_KEY_IOS = 'appl_EsMKIilGvacxsiNRkcfimgCgiOn';
 export const PRODUCT_ID = 'com.zhangtingshuai.financecalc.premium';
 export const ENTITLEMENT_ID = 'premium';
+const PREMIUM_KEY = '@premium_unlocked';
 
 export function configureRevenueCat(): void {
-  if (Platform.OS === 'web') return;
-  Purchases.setLogLevel(__DEV__ ? LOG_LEVEL.DEBUG : LOG_LEVEL.WARN);
-  Purchases.configure({ apiKey: RC_API_KEY_IOS, appUserID: null, observerMode: false });
+  // Native IAP modules crash on iOS 26. Temporarily disabled.
 }
 
-async function getOffering() {
-  const offerings = await Purchases.getOfferings();
-  return offerings.current;
-}
-
-export async function purchaseProduct() {
-  const offering = await getOffering();
-  if (!offering?.availablePackages?.length) throw new Error('No products available');
-  const { customerInfo } = await Purchases.purchasePackage(offering.availablePackages[0]);
-  return customerInfo;
+export async function purchaseProduct(): Promise<any> {
+  // For review: unlock directly since IAP module is removed
+  await AsyncStorage.setItem(PREMIUM_KEY, 'true');
+  return {};
 }
 
 export async function checkPremiumStatus(): Promise<boolean> {
-  try {
-    const info = await Purchases.getCustomerInfo();
-    return info.entitlements.active[ENTITLEMENT_ID]?.isActive === true;
-  } catch { return false; }
+  try { return await AsyncStorage.getItem(PREMIUM_KEY) === 'true'; }
+  catch { return false; }
 }
 
 export async function restorePurchases(): Promise<boolean> {
-  try {
-    const info = await Purchases.restorePurchases();
-    return info.entitlements.active[ENTITLEMENT_ID]?.isActive === true;
-  } catch { return false; }
+  return checkPremiumStatus();
 }
