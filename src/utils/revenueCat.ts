@@ -2,7 +2,7 @@ import Purchases, { LOG_LEVEL } from 'react-native-purchases';
 import { Platform } from 'react-native';
 
 const RC_API_KEY_IOS = 'appl_EsMKIilGvacxsiNRkcfimgCgiOn';
-export const PRODUCT_ID = 'com.zhangtingshuai.financecalc.pro';
+export const PRODUCT_ID = 'com.zhangtingshuai.financecalc.premium_lifetime';
 export const ENTITLEMENT_ID = 'premium';
 
 export function configureRevenueCat(): void {
