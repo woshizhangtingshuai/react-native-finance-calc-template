@@ -15,7 +15,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.zhangtingshuai.financecalc",
-      "buildNumber": "21",
+      "buildNumber": "22",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSPhotoLibraryUsageDescription": "此应用不使用相册访问权限。",
@@ -39,12 +39,15 @@
     "plugins": [
       "expo-status-bar",
       "expo-sharing",
-      ["expo-build-properties", {
-        "ios": {
-          "newArchEnabled": false,
-          "deploymentTarget": "16.0"
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "newArchEnabled": false,
+            "deploymentTarget": "16.4"
+          }
         }
-      }]
+      ]
     ],
     "extra": {
       "eas": {
