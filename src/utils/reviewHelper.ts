@@ -3,7 +3,7 @@
  *
  * 策略：
  * - 记录累计计算次数（全局，跨计算器）
- * - 第 5 次、第 15 次、第 30 次计算成功后弹出 Apple 原生评分框
+ * - 第 3 次、第 10 次、第 20 次计算成功后弹出 Apple 原生评分框
  * - 每次弹出至少间隔 30 天
  * - Apple 每年最多展示 3 次（系统限制），所以我们控制在合理范围内
  */
@@ -25,7 +25,7 @@ export async function onCalculationSuccess(): Promise<void> {
     await AsyncStorage.setItem(KEYS.calculationCount, String(count));
 
     // 2. 检查是否应该弹窗（第 5/15/30 次）
-    const shouldPrompt = [5, 15, 30].includes(count);
+    const shouldPrompt = [3, 10, 20].includes(count);
     if (!shouldPrompt) return;
 
     // 3. 检查距离上次弹窗是否超过 30 天

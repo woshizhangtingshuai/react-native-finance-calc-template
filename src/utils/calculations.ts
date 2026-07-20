@@ -387,3 +387,107 @@ export function ddbDepreciation(
   }
   return Math.max(0, Math.min(bookValue * rate, bookValue - salvageValue))
 }
+
+// ============================================================
+// Early Repayment (Prepayment) Calculator
+// ============================================================
+
+export interface EarlyRepaymentResult {
+  /** Original loan details */
+  originalPayment: number
+  originalTotalInterest: number
+  remainingMonths: number
+  remainingBalance: number
+  /** After prepayment: reduce term, keep payment */
+  shortenedMonths: number
+  newTermMonths: number
+  interestSavedShorten: number
+  /** After prepayment: reduce payment, keep term */
+  newPayment: number
+  interestSavedReduce: number
+}
+
+/**
+ * Early Repayment Calculator
+ * Calculates savings from prepaying a portion of a loan.
+ * Returns two scenarios: shorten term vs reduce payment.
+ */
+export function calculateEarlyRepayment(
+  originalPrincipal: number,
+  annualRate: number,
+  totalMonths: number,
+  monthsPaid: number,
+  prepayAmount: number
+): EarlyRepaymentResult {
+  guardPositive(originalPrincipal, '贷款金额')
+  guardNonNegative(annualRate, '年利率')
+  guardPositive(totalMonths, '贷款总月数')
+  guardNonNegative(monthsPaid, '已还月数')
+  guardPositive(prepayAmount, '提前还款金额')
+  if (monthsPaid >= totalMonths) throw new Error('已还月数不能超过贷款总月数')
+
+  const r = annualRate / 100 / 12
+  const payment = calculateLoanPayment(originalPrincipal, annualRate, totalMonths)
+
+  // Calculate remaining balance after monthsPaid
+  let balance = originalPrincipal
+  for (let i = 0; i < monthsPaid; i++) {
+    const interest = balance * r
+    const principalPaid = payment - interest
+    balance = Math.max(0, balance - principalPaid)
+  }
+  const remainingBalance = Math.round(balance * 100) / 100
+
+  if (prepayAmount >= remainingBalance) {
+    // Paying off entirely
+    const monthsSaved = totalMonths - monthsPaid
+    const interestSaved = payment * monthsSaved - remainingBalance
+    return {
+      originalPayment: Math.round(payment * 100) / 100,
+      originalTotalInterest: Math.round((payment * totalMonths - originalPrincipal) * 100) / 100,
+      remainingMonths: totalMonths - monthsPaid,
+      remainingBalance,
+      shortenedMonths: monthsSaved,
+      newTermMonths: 0,
+      interestSavedShorten: Math.round(interestSaved * 100) / 100,
+      newPayment: 0,
+      interestSavedReduce: Math.round(interestSaved * 100) / 100,
+    }
+  }
+
+  const newBalance = remainingBalance - prepayAmount
+
+  // Scenario A: Shorten term, keep same payment
+  let newTerm = 0
+  let testBalance = newBalance
+  while (testBalance > 0.01 && newTerm < totalMonths * 2) {
+    const interest = testBalance * r
+    const principalPaid = Math.min(payment - interest, testBalance)
+    testBalance -= principalPaid
+    newTerm++
+  }
+  const oldRemainingInterest = payment * (totalMonths - monthsPaid) - remainingBalance
+  const newTotalInterestA = payment * newTerm - newBalance
+  const interestSavedShorten = Math.round((oldRemainingInterest - newTotalInterestA) * 100) / 100
+  const shortenedMonths = (totalMonths - monthsPaid) - newTerm
+
+  // Scenario B: Reduce monthly payment, keep same term
+  const remainingTerm = totalMonths - monthsPaid
+  const newPayment = r === 0
+    ? newBalance / remainingTerm
+    : (newBalance * r * Math.pow(1 + r, remainingTerm)) / (Math.pow(1 + r, remainingTerm) - 1)
+  const newTotalInterestB = newPayment * remainingTerm - newBalance
+  const interestSavedReduce = Math.round((oldRemainingInterest - newTotalInterestB) * 100) / 100
+
+  return {
+    originalPayment: Math.round(payment * 100) / 100,
+    originalTotalInterest: Math.round((payment * totalMonths - originalPrincipal) * 100) / 100,
+    remainingMonths: totalMonths - monthsPaid,
+    remainingBalance,
+    shortenedMonths,
+    newTermMonths: newTerm,
+    interestSavedShorten,
+    newPayment: Math.round(newPayment * 100) / 100,
+    interestSavedReduce,
+  }
+}
